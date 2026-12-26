@@ -3,6 +3,7 @@ import { DRIVE_MODES, TUNE_FIELDS, createVehicleState, tuneVehicle } from './phy
 import { createGuardrailTrack, collideWithGuardrails, smoothClosedTrack, WALL_HEIGHT } from './guardrails.mjs';
 import { TRACKS, selectTrack } from './track.mjs';
 import {createSurfaceMaterials,decorateCircuit,applyAtmosphere} from './scenery.mjs';
+import {createFallbackRenderer} from './fallback-view.mjs';
 import {
   recordsKeyForTrack, DRIVER_KEY, X_HANDLE_KEY, newRecordBook, restoreRecordBook,
   formatLap, sanitizeDriver, sanitizeXHandle, submitLap, fastestRecord, lapCrossing,
@@ -103,7 +104,14 @@ const viewport = $('scene');
 const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 600);
 camera.position.set(105, 109, 130);
 const cameraTarget = new THREE.Vector3();
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference:'high-performance' });
+let renderer;
+try{
+  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+}catch{
+  renderer=createFallbackRenderer(()=>({track,guardrails,roadWidth:ROAD_WIDTH,cars,cameraMode,selected,theme:circuit.theme}));
+  $('fps-display').textContent='VUE 2D · SANS WEBGL';
+  $('scene').setAttribute('aria-label','Vue 2D du circuit et des voitures pilotées par ordinateur');
+}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -355,7 +363,7 @@ function buildCar(car) {
   scene.add(root);
   car.visual = root;
 }
-buildWorld();
+if(!renderer.isFallback)buildWorld();
 cars.forEach(buildCar);
 
 // Small reusable particle pool for grass dust and tire smoke.
@@ -950,7 +958,7 @@ function frame() {
   renderer.render(scene,camera);
   fpsTime += realDt; frames++;
   if (fpsTime>=1) {
-    $('fps-display').textContent = Math.round(frames/fpsTime) + ' FPS · WEBGL';
+    $('fps-display').textContent = Math.round(frames/fpsTime) + (renderer.isFallback ? ' FPS · 2D':' FPS · WEBGL');
     fpsTime=0;frames=0;
   }
   lastUiUpdate+=realDt;

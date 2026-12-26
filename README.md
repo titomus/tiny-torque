@@ -70,7 +70,7 @@ Le site est statique : aucun serveur applicatif, compte ou base de données.
 python -m http.server 8000
 ```
 
-Puis ouvrez http://localhost:8000. Une connexion Internet est nécessaire pour télécharger Three.js depuis le CDN.
+Puis ouvrez http://localhost:8000. Une connexion Internet est nécessaire pour télécharger Three.js depuis le CDN. Si WebGL est indisponible, la vue 2D conserve la simulation et les chronos, avec les mêmes voitures, trajectoires et contrôles.
 
 **Raccourcis** : espace (lancer/pause), R (réinitialiser), touches 1 à 4 (sélectionner une voiture).
 

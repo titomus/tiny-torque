@@ -163,3 +163,5 @@
 .minimap-card canvas{display:block;width:144px;height:auto}
 @media(max-width:1350px){.minimap-card{bottom:95px}}
 @media(max-width:690px){.minimap-card{bottom:48px;right:8px;padding:5px}.minimap-card canvas{width:93px}.minimap-card>span{font-size:7px;letter-spacing:0}}
+
+@media(min-width:1351px) and (max-width:1510px){.race-bar{grid-template-columns:1fr auto;gap:12px;padding:14px 18px}.race-title{display:none}.race-timer strong{font-size:23px}.race-timer small{display:none}.speed-buttons span{display:none}}
