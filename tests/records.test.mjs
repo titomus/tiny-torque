@@ -111,3 +111,18 @@ test('record save and restore keeps an explicit handle but not an invented one',
   assert.equal(copy.bestByCar[0].xHandle,'Titom');
   assert.equal(copy.bestByCar[1].xHandle,'');
 });
+
+test('new circuits preserve legacy records and isolate new lap books and challenge links',async()=>{
+  const {recordsKeyForTrack,buildChallengeLink,readChallenge}=await import('../assets/records.mjs');
+  const {TRACKS}=await import('../assets/track.mjs');
+  const legacy=newRecordBook(),other=newRecordBook(TRACKS[1].id);
+  submitLap(legacy,{carId:0,time:48,driver:'A'});
+  submitLap(other,{carId:0,time:29,driver:'B'});
+  assert.notEqual(recordsKeyForTrack(),recordsKeyForTrack(TRACKS[1].id));
+  assert.equal(restoreRecordBook(legacy,TRACKS[1].id).lapsRecorded,0);
+  assert.equal(restoreRecordBook(other,TRACKS[1].id).bestByCar[0].time,29);
+  assert.equal(restoreRecordBook(legacy).bestByCar[0].time,48);
+  const link=buildChallengeLink(other.bestByCar[0],'https://titomus.github.io/tiny-torque/',TRACKS[1].id);
+  assert.equal(readChallenge(new URL(link).search).trackId,TRACKS[1].id);
+  assert.equal(readChallenge('?tt_time=33&tt_car=1&tt_track=unknown'),null);
+});

@@ -147,3 +147,19 @@
   border-radius:4px;color:#f1d37f;padding:10px 11px;font:600 12px 'DM Mono',monospace}
 #x-handle::placeholder{color:#788780;font-weight:400}
 .x-help{margin:6px 0 2px;color:#9faeaa;font-size:9px;line-height:1.55}
+
+/* V0.5: circuit catalogue, broadcast-like track information. */
+.venue-label select{max-width:100%;border:1px solid #53656c;border-radius:4px;padding:7px 28px 7px 10px;background:#1a2934;color:#eef6f5;font-weight:700;font-size:12px;cursor:pointer}
+.venue-label select:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.track-title{max-width:min(66%,360px);padding:15px 18px 14px;background:linear-gradient(115deg,#101d2ee8,#101d2e8c);border-left:3px solid var(--yellow);border-radius:0 6px 6px 0;backdrop-filter:blur(5px)}
+.track-title strong{font-size:clamp(26px,3.8vw,48px);line-height:.96;overflow-wrap:normal}
+.track-title .track-badge{display:block;color:#f5cf72;font:600 10px 'DM Mono',monospace;margin-top:12px}
+.track-title small{display:block;color:#d7e1e6;font-size:11px;line-height:1.4;margin-top:5px}
+@media(min-width:691px){.main{position:relative}.track-title{top:16px;left:16px}.session-pill{top:16px;right:14px}}
+@media(max-width:690px){.venue-label{gap:4px;max-width:66%}.venue-label label{font-size:8px}.venue-label select{font-size:11px;padding:5px;max-width:100%}.track-title{top:12px;left:12px;max-width:59%;padding:9px 10px}.track-title strong{font-size:24px}.track-title small{display:none}.track-title .track-badge{font-size:8px;margin-top:7px}.scene-footnote{display:none}.race-timer{position:static;background:none;padding:0;align-items:end}.race-timer strong{font-size:18px}.race-bar{grid-template-columns:1fr auto;gap:7px}.race-controls{flex-wrap:wrap;justify-content:flex-start}.speed-buttons{padding:2px}.speed-buttons button{padding:6px 5px}}
+
+.minimap-card{position:absolute;right:13px;bottom:32px;z-index:2;background:#101b25e3;border:1px solid #ffffff32;border-radius:6px;padding:8px;display:grid;gap:4px;box-shadow:0 6px 20px #0005}
+.minimap-card>span{font:8px 'DM Mono',monospace;color:#bcccd3;letter-spacing:.8px}
+.minimap-card canvas{display:block;width:144px;height:auto}
+@media(max-width:1350px){.minimap-card{bottom:95px}}
+@media(max-width:690px){.minimap-card{bottom:48px;right:8px;padding:5px}.minimap-card canvas{width:93px}.minimap-card>span{font-size:7px;letter-spacing:0}}

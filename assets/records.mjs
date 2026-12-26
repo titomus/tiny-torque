@@ -3,16 +3,18 @@
  * Each visitor owns a browser-local book for this exact track layout.
  * Pure functions are shared by browser gameplay and Node regression tests.
  */
+import {DEFAULT_TRACK_ID,getTrack} from './track.mjs';
 export const RECORDS_KEY = 'tinytorque-lap-records-v1';
 export const DRIVER_KEY = 'tinytorque-driver-v1';
 export const X_HANDLE_KEY = 'tinytorque-x-handle-v1';
-export const TRACK_ID = 'backyard-circuit-v0.3.1';
+export const TRACK_ID = DEFAULT_TRACK_ID;
+export const recordsKeyForTrack = (trackId=TRACK_ID) => trackId===TRACK_ID ? RECORDS_KEY : RECORDS_KEY+':'+trackId;
 export const MAX_VALID_LAP = 240;
 export const MIN_VALID_LAP = 8;
 
-export const newRecordBook = () => ({
+export const newRecordBook = (trackId=TRACK_ID) => ({
   version:1,
-  trackId:TRACK_ID,
+  trackId,
   bestByCar:[null,null,null,null],
   lapsRecorded:0
 });
@@ -38,9 +40,9 @@ export function sanitizeXHandle(value) {
 export function validLapSeconds(seconds) {
   return typeof seconds==='number' && Number.isFinite(seconds) && seconds>=MIN_VALID_LAP && seconds<=MAX_VALID_LAP;
 }
-export function restoreRecordBook(raw) {
-  const book=newRecordBook();
-  if(!raw || typeof raw!=='object' || raw.version!==1 || raw.trackId!==TRACK_ID ||
+export function restoreRecordBook(raw,trackId=TRACK_ID) {
+  const book=newRecordBook(trackId);
+  if(!raw || typeof raw!=='object' || raw.version!==1 || raw.trackId!==trackId ||
     !Array.isArray(raw.bestByCar))return book;
   for(let i=0;i<4;i++) {
     const entry=raw.bestByCar[i];
@@ -80,11 +82,12 @@ export function submitLap(book, {carId,time,driver,at,tune,xHandle}) {
   }
   return {accepted:true,personalBest,overallBest};
 }
-export function buildChallengeLink(entry, currentUrl) {
+export function buildChallengeLink(entry, currentUrl, trackId=TRACK_ID) {
   if(!entry || !validLapSeconds(entry.time) || !Number.isInteger(entry.carId))return currentUrl;
   const url=new URL(currentUrl);
   url.search='';
   url.hash='';
+  if(trackId!==TRACK_ID && getTrack(trackId))url.searchParams.set('tt_track',trackId);
   url.searchParams.set('tt_time',entry.time.toFixed(3));
   url.searchParams.set('tt_car',String(entry.carId));
   url.searchParams.set('tt_by',sanitizeDriver(entry.driver));
@@ -95,19 +98,22 @@ export function buildChallengeLink(entry, currentUrl) {
 export function readChallenge(search) {
   const params=new URLSearchParams(search);
   if(!params.has('tt_time')||!params.has('tt_car'))return null;
+  const trackId=params.get('tt_track')||TRACK_ID;
+  if(!getTrack(trackId))return null;
   const time=Number(params.get('tt_time'));
   const carId=Number(params.get('tt_car'));
   if(!validLapSeconds(time)||!Number.isInteger(carId)||carId<0||carId>3)return null;
   return {time,carId,driver:sanitizeDriver(params.get('tt_by')),
-    xHandle:sanitizeXHandle(params.get('tt_x'))};
+    xHandle:sanitizeXHandle(params.get('tt_x')),...(trackId!==TRACK_ID?{trackId}:{})};
 }
 
-export function makeShareText({entry,carName,driveName,url,xHandle}) {
+export function makeShareText({entry,carName,driveName,url,xHandle,trackName}) {
   if(!entry || !validLapSeconds(entry.time))return '';
   const mention=sanitizeXHandle(xHandle ?? entry.xHandle);
   const author=mention?'@'+mention:sanitizeDriver(entry.driver);
   return '🏁 RECORD À BATTRE : '+formatLap(entry.time)+'\n'+
     '👤 '+author+' · '+carName+' ('+driveName+')\n'+
+    (trackName?'Circuit : '+trackName+'\n':'')+
     'Qui fera mieux ?\n'+url+'\n#TinyTorque #RCCars';
 }
 export function lapCrossing(car, elapsed) {

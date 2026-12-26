@@ -4,9 +4,10 @@
 
 Un jeu original de voitures radiocommandées conçu autour d'une idée : **vous réglez les véhicules, les pilotes automatiques les mettent à l'épreuve**.
 
-## Prototype v0.4
+## Prototype v0.5
 
-- Circuit et voitures en **3D** avec Three.js
+- **4 circuits** et voitures en 3D avec Three.js : Backyard (historique), Copper Speedway (longues lignes droites), Alpine Switchback (technique), Docklands GP (freinages/chicane).
+- Décors originaux procéduraux, textures asphalte/sol, carrosseries sculptées et minicarte des voitures en direct.
 - **4 voitures** dont les paramètres sont modifiables séparément
 - **13 réglages + transmission** (traction, propulsion, 4 roues motrices)
 - Rapports de boîte, différentiel, pression des pneus, répartition du freinage
@@ -43,14 +44,14 @@ Le moteur reste une **approximation arcade du modèle dynamique à deux essieux*
 
 La collision contre les rails est simulée en 2D. Les protections ne sont pas des objets rigides 3D destructibles.
 
-### Records & défis sociaux (v0.4)
+### Records & défis sociaux (v0.5)
 
 Chaque joueur garde ses réglages dans `localStorage['tinytorque-garage-v1']`, ses records dans `localStorage['tinytorque-lap-records-v1']` et son pseudo dans `localStorage['tinytorque-driver-v1']`.
 
 - Un record est chronométré entre **deux franchissements consécutifs de la ligne**, après validation des checkpoints.
 - Le tour partiel depuis la grille ne compte pas pour les records.
 - Le tour est invalidé pour les records en cas de **remise en piste** ou **modification des réglages pendant le tour**.
-- Les records sont associés à un identifiant de version du circuit, pour ne pas comparer des tracés différents.
+- Les records sont associés à un identifiant de version du circuit, pour ne pas comparer des tracés différents. Les anciens chronos du Backyard restent intacts ; chaque nouvelle piste a son propre tableau, les liens de défi ouvrent le bon circuit et les réglages du garage restent communs.
 - En ouvrant un lien contenant un défi, le temps à battre s'affiche, mais **n'est jamais automatiquement enregistré comme record local**.
 - Le temps partagé dans l'URL est une **déclaration non vérifiée** : il est modifiable par quiconque.
 - GitHub Pages est statique : **il n'existe pas de classement mondial partagé**. Pour cela, il faudra un service côté serveur avec validation des chronos, limitation des abus et une base de données.
@@ -75,7 +76,7 @@ Puis ouvrez http://localhost:8000. Une connexion Internet est nécessaire pour t
 
 ## Suite possible
 
-- Choix de circuits, obstacles et collisions plus abouties
+- Obstacles et collisions plus abouties
 - Vrais essais en ligne droite / freinage / virages avec mesures comparables
 - Championnats avec historique des records
 - Optimisation automatique des réglages, génération après génération
